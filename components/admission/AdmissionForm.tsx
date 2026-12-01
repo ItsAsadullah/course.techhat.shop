@@ -165,7 +165,9 @@ export default function AdmissionForm({ initialData, showPasswordSection }: { in
         setShowSuccess(true);
         setTimeout(() => {
           if (pathname.startsWith("/admin")) {
-            router.push(`/admin/students/${result.studentId || initialData?.id}`);
+            const targetStudentId =
+              ("studentId" in result ? result.studentId : undefined) || initialData?.id;
+            router.push(`/admin/students/${targetStudentId}`);
           } else if (initialData) {
             router.push("/dashboard/profile");
           } else if (showPasswordSection) {

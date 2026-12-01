@@ -69,23 +69,29 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Create address record (non-fatal)
-    await supabaseAdmin.from("student_addresses").insert({
+    const { error: addressError } = await supabaseAdmin.from("student_addresses").insert({
       student_id: student.id,
       address_type: "present",
       village: address,
       division: "—",
       district: "—",
       upazila: "—",
-    }).catch((e: Error) => console.warn("Address insert skipped:", e.message));
+    });
+    if (addressError) {
+      console.warn("Address insert skipped:", addressError.message);
+    }
 
     // 3. Create guardian (father info, non-fatal)
-    await supabaseAdmin.from("guardians").insert({
+    const { error: guardianError } = await supabaseAdmin.from("guardians").insert({
       student_id: student.id,
       guardian_type: "Father",
       name: fatherName,
       relationship: "Father",
       mobile: phone,
-    }).catch((e: Error) => console.warn("Guardian insert skipped:", e.message));
+    });
+    if (guardianError) {
+      console.warn("Guardian insert skipped:", guardianError.message);
+    }
 
     // 4. Create Auth user with their chosen password
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
